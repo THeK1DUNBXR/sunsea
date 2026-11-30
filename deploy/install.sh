@@ -1608,7 +1608,10 @@ EOF
 
 # ---- security ----------------------------------------------------------------
 step_security() {
-  apt_install fail2ban python3-systemd unattended-upgrades ufw
+  # Debian netinst only installs sshd when "SSH server" is ticked in tasksel;
+  # without it remote support (and the ufw SSH rule) would be useless.
+  apt_install openssh-server fail2ban python3-systemd unattended-upgrades ufw
+  systemctl enable --now ssh >/dev/null 2>&1 || warn "could not start the SSH server (check: systemctl status ssh)"
   local ports p
   ports=$(ssh_ports)
 
